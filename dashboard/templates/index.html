@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Trading Assistant Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <h1>AI Trading Assistant</h1>
+
+    <!-- Stock Selector -->
+    <form method="POST">
+        <label><b>Select Stock:</b></label>
+        <select name="symbol">
+            <option value="AAPL" {% if symbol == "AAPL" %}selected{% endif %}>Apple</option>
+            <option value="MSFT" {% if symbol == "MSFT" %}selected{% endif %}>Microsoft</option>
+            <option value="GOOGL" {% if symbol == "GOOGL" %}selected{% endif %}>Google</option>
+            <option value="TSLA" {% if symbol == "TSLA" %}selected{% endif %}>Tesla</option>
+        </select>
+        <button type="submit">Analyze</button>
+    </form>
+
+    <br>
+
+    <!-- Live Metrics -->
+    <div class="card">
+        <p><b>Current Price:</b> {{ price }}</p>
+        <p><b>5-Day Moving Average:</b> {{ ma }}</p>
+        <p><b>RSI:</b> {{ rsi }}</p>
+
+        <p class="signal {{ signal.lower() }}">
+            <b>Trade Signal:</b> {{ signal }}
+        </p>
+
+        <p><b>Max Risk Per Trade:</b> {{ risk }}</p>
+    </div>
+
+    <br><br>
+
+    <!-- Backtesting Results -->
+    <div class="card">
+        <h3>Backtest Results (3 Months)</h3>
+        <p><b>Total Trades:</b> {{ backtest.total_trades }}</p>
+        <p><b>Wins:</b> {{ backtest.wins }}</p>
+        <p><b>Losses:</b> {{ backtest.losses }}</p>
+        <p><b>Win Rate:</b> {{ backtest.win_rate }}%</p>
+        <p><b>Total P&L:</b> {{ backtest.pnl }}</p>
+    </div>
+
+    <br><br>
+
+    <!-- Chart -->
+    <canvas id="priceChart" width="800" height="400"></canvas>
+
+    <script>
+        const prices = {{ prices | tojson }};
+        const ma = {{ ma_series | tojson }};
+        const labels = prices.map((_, i) => i + 1);
+
+        const ctx = document.getElementById('priceChart').getContext('2d');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Price',
+                        data: prices,
+                        borderColor: 'blue',
+                        fill: false
+                    },
+                    {
+                        label: '5-Day MA',
+                        data: ma,
+                        borderColor: 'green',
+                        fill: false
+                    }
+                ]
+            }
+        });
+    </script>
+
+</body>
+</html>
+
